@@ -6,19 +6,20 @@
 <title>AURUM TUI — live</title>
 <style>
 :root{--bg:#0a0c10;--card:#11151c;--card2:#161b24;--line:#232b38;--fg:#e9eef5;--dim:#8494a7;--acc:#ffb04d;--good:#31d982;--bad:#ff5d6c;--warn:#ffd166;--mono:ui-monospace,SFMono,Menlo,Consolas,monospace}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--fg);font:15px/-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px;max-width:1060px;margin:0 auto}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--fg);font:15px/-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px;max-width:1060px;margin:0 auto;overflow-x:hidden}
 .head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .head b{font-size:18px;letter-spacing:.5px}
 .head .dot{width:9px;height:9px;border-radius:50%;background:var(--bad);flex:none;box-shadow:0 0 7px var(--bad)}
 .head .dot.live{background:var(--good);box-shadow:0 0 7px var(--good)}
 .head .at{margin-left:auto;color:var(--dim);font-family:var(--mono);font-size:11px}
-.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px}@media(max-width:400px){.strip{grid-template-columns:1fr 1fr}}
 .sc{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
 .sc .k{color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:1.1px}
-.sc .v{font-family:var(--mono);font-size:17px;font-weight:700;margin-top:3px}
+.sc .v{font-family:var(--mono);font-size:16.5px;font-weight:700;margin-top:3px;white-space:nowrap}
+@media(max-width:400px){.sc .v{font-size:15px}}
 .sc .v.g{color:var(--good)}.sc .v.b{color:var(--bad)}
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:2px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs label{background:var(--card);border:1px solid var(--line);color:var(--dim);padding:7px 12px;border-radius:9px;font-size:12px;letter-spacing:.6px;cursor:pointer;flex:none;text-transform:uppercase}
 #t0:checked ~ .tabs [for=t0],#t1:checked ~ .tabs [for=t1],#t2:checked ~ .tabs [for=t2],#t3:checked ~ .tabs [for=t3],#t4:checked ~ .tabs [for=t4],#t5:checked ~ .tabs [for=t5],#t6:checked ~ .tabs [for=t6],#t7:checked ~ .tabs [for=t7],#t8:checked ~ .tabs [for=t8]{background:var(--acc);border-color:var(--acc);color:#141005;font-weight:700}
@@ -27,12 +28,13 @@ body{background:var(--bg);color:var(--fg);font:15px/-apple-system,"Segoe UI",Rob
 #t0:checked ~ .panes #p0,#t1:checked ~ .panes #p1,#t2:checked ~ .panes #p2,#t3:checked ~ .panes #p3,#t4:checked ~ .panes #p4,#t5:checked ~ .panes #p5,#t6:checked ~ .panes #p6,#t7:checked ~ .panes #p7,#t8:checked ~ .panes #p8{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .h2{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1.4px;margin:2px 0 9px}
-.kv{display:flex;justify-content:space-between;gap:14px;padding:5px 0;border-bottom:1px dashed var(--line);font-family:var(--mono);font-size:13px}
+.kv{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:5px 0;border-bottom:1px dashed var(--line);font-family:var(--mono);font-size:12.6px}
 .kv:last-child{border-bottom:none}
 .kv .k{color:var(--dim)}
-.kv .v{text-align:right}
+.kv .v.long{width:100%;text-align:left;color:var(--dim)}
+.kv .v{text-align:right;word-break:break-word;max-width:100%}
 .kv .v.g{color:var(--good)}.kv .v.b{color:var(--bad)}.kv .v.w{color:var(--warn)}
-.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:var(--mono);font-size:12.4px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:var(--mono);font-size:12px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;word-break:break-word}
 .row .t{color:var(--dim);font-size:11px}
 .row .ev{color:var(--acc);font-weight:700}
 .row .ok{color:var(--good)}.row .no{color:var(--bad)}.row .wn{color:var(--warn)}
@@ -95,7 +97,7 @@ async function tick(){
   $('status').innerHTML=
     kv('Desk halt',(st.halter?'ACTIVE — trades swept, no launches':'clear'),st.halter?'b':'g')+
     kv('Last decision event',(s.pulse_s!=null? s.pulse_s+'s ago':'—'),s.pulse_s<900?'g':'')+
-    kv('Supervisor',(s.supervisor||'—'))+
+    kv('Supervisor',`<span class="long">${s.supervisor||'—'}</span>`)+
     kv('Pushed',(s.pushed_at||'—'));
   // ACCOUNT
   $('account').innerHTML=
@@ -112,7 +114,7 @@ async function tick(){
   $('positions').innerHTML=ps.length?ps.map(p=>{
    const g=p.profit>=0;
    return `<div class="card poscard" style="font-family:var(--mono);font-size:12.6px;margin-bottom:7px">
-     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline">
+     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;word-break:break-word">
       <b class="${(''+p.side).startsWith('BUY')?'ok':'no'}">#${p.ticket} ${p.symbol} ${p.side}</b>
       <span class="row" style="background:none;border:none;padding:0;margin:0;color:var(--dim)">${p.volume} lot @ ${p.price_open} → ${p.price_current}</span>
       <span class="v ${g?'g':'b'}">${g?'+£':'-£'}${Math.abs(p.profit).toFixed(2)}</span>
