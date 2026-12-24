@@ -1,81 +1,158 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AURUM — live</title>
+<title>AURUM TUI — live</title>
 <style>
-:root{--bg:#0b0d10;--card:#12161b;--line:#1e2530;--fg:#e8edf2;--dim:#7d8a99;--acc:#ff9f43;--good:#2ed573;--bad:#ff5b5b;--mono:ui-monospace,Menlo,Consolas,monospace}
+:root{--bg:#0a0c10;--card:#11151c;--card2:#161b24;--line:#232b38;--fg:#e9eef5;--dim:#8494a7;--acc:#ffb04d;--good:#31d982;--bad:#ff5d6c;--warn:#ffd166;--mono:ui-monospace,SFMono,Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px;max-width:920px;margin:0 auto;font-size:15px}
-.h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.h .dot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
-.h .dot.live{background:var(--good);box-shadow:0 0 8px var(--good)}
-.h h1{font-size:19px;letter-spacing:.4px}
-.h .at{margin-left:auto;color:var(--dim);font-family:var(--mono);font-size:11.5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+body{background:var(--bg);color:var(--fg);font:15px/-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px;max-width:1060px;margin:0 auto}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.head b{font-size:18px;letter-spacing:.5px}
+.head .dot{width:9px;height:9px;border-radius:50%;background:var(--bad);flex:none;box-shadow:0 0 7px var(--bad)}
+.head .dot.live{background:var(--good);box-shadow:0 0 7px var(--good)}
+.head .at{margin-left:auto;color:var(--dim);font-family:var(--mono);font-size:11px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.sc .k{color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:1.1px}
+.sc .v{font-family:var(--mono);font-size:17px;font-weight:700;margin-top:3px}
+.sc .v.g{color:var(--good)}.sc .v.b{color:var(--bad)}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs label{background:var(--card);border:1px solid var(--line);color:var(--dim);padding:7px 12px;border-radius:9px;font-size:12px;letter-spacing:.6px;cursor:pointer;flex:none;text-transform:uppercase}
+#t0:checked ~ .tabs [for=t0],#t1:checked ~ .tabs [for=t1],#t2:checked ~ .tabs [for=t2],#t3:checked ~ .tabs [for=t3],#t4:checked ~ .tabs [for=t4],#t5:checked ~ .tabs [for=t5],#t6:checked ~ .tabs [for=t6],#t7:checked ~ .tabs [for=t7],#t8:checked ~ .tabs [for=t8]{background:var(--acc);border-color:var(--acc);color:#141005;font-weight:700}
+#t0,#t1,#t2,#t3,#t4,#t5,#t6,#t7,#t8{position:absolute;opacity:0;pointer-events:none}
+.pane{display:none;margin-top:12px}
+#t0:checked ~ .panes #p0,#t1:checked ~ .panes #p1,#t2:checked ~ .panes #p2,#t3:checked ~ .panes #p3,#t4:checked ~ .panes #p4,#t5:checked ~ .panes #p5,#t6:checked ~ .panes #p6,#t7:checked ~ .panes #p7,#t8:checked ~ .panes #p8{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
-.v{font-family:var(--mono);font-size:19px;font-weight:600}
-.v.good{color:var(--good)}.v.bad{color:var(--bad)}
-.mono{font-family:var(--mono);font-size:13px;color:var(--dim);word-break:break-all}
-.sec{margin-top:16px}
-.sec h2{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px}
-.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:12.5px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.row .t{color:var(--dim);flex:none}
-.row .ev{color:var(--acc)}
-.pos{border-color:var(--good)}
-.pos .side{font-weight:700}
-.foot{margin-top:18px;color:var(--dim);font-size:11px;text-align:center;font-family:var(--mono)}
-.bars{display:flex;gap:4px;margin-top:6px}
-.bars i{height:16px;border-radius:3px;flex:1;background:var(--line)}
-.bars i.on{background:var(--acc)}
+.h2{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1.4px;margin:2px 0 9px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:5px 0;border-bottom:1px dashed var(--line);font-family:var(--mono);font-size:13px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--dim)}
+.kv .v{text-align:right}
+.kv .v.g{color:var(--good)}.kv .v.b{color:var(--bad)}.kv .v.w{color:var(--warn)}
+.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:var(--mono);font-size:12.4px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.row .t{color:var(--dim);font-size:11px}
+.row .ev{color:var(--acc);font-weight:700}
+.row .ok{color:var(--good)}.row .no{color:var(--bad)}.row .wn{color:var(--warn)}
+.row .vid{color:#9fb3c8;font-size:11px}
+.empty{color:var(--dim);font-family:var(--mono);font-size:12.5px;padding:14px;text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:10px}
+.foot{margin-top:16px;color:var(--dim);font-size:10.5px;text-align:center;font-family:var(--mono)}
+.poscard{border-color:#2c7a4f}
 </style>
 </head>
 <body>
-<div class="h"><span class="dot" id="dot"></span><h1>AURUM — live desk</h1><span class="at" id="at">—</span></div>
-<div class="grid">
- <div class="card"><div class="k">Balance</div><div class="v" id="bal">—</div></div>
- <div class="card"><div class="k">Equity</div><div class="v" id="eq">—</div></div>
- <div class="card"><div class="k">Connected</div><div class="v" id="conn">—</div></div>
- <div class="card"><div class="k">Desk pulse</div><div class="v" id="pulse">—</div></div>
+<div class="head"><span class="dot" id="dot"></span><b>AURUM TUI</b><span class="at" id="at">connecting…</span></div>
+
+<div class="strip">
+ <div class="sc"><div class="k">Balance</div><div class="v" id="bal">—</div></div>
+ <div class="sc"><div class="k">Equity</div><div class="v" id="eq">—</div></div>
+ <div class="sc"><div class="k">Open P/L</div><div class="v" id="pnl">—</div></div>
+ <div class="sc"><div class="k">MT5</div><div class="v" id="conn">—</div></div>
+ <div class="sc"><div class="k">Pulse</div><div class="v" id="pulse">—</div></div>
 </div>
-<div class="sec"><h2>Population</h2><div class="card"><div class="row" id="pop" style="border:none;padding:0;font-size:13px">—</div><div class="bars" id="popbar"></div></div></div>
-<div class="sec"><h2>Open position</h2><div class="card" id="poscard">—</div></div>
-<div class="sec"><h2>Recent tickets</h2><div id="tickets">—</div></div>
-<div class="sec"><h2>Event stream</h2><div id="events">—</div></div>
-<div class="sec"><h2>Supervisor</h2><div class="card mono" id="sup">—</div></div>
-<div class="foot">aurum-live · monitor only · restore/launch: say the word in chat</div>
+
+<input type="radio" name="tab" id="t0" checked><input type="radio" name="tab" id="t1"><input type="radio" name="tab" id="t2"><input type="radio" name="tab" id="t3"><input type="radio" name="tab" id="t4"><input type="radio" name="tab" id="t5"><input type="radio" name="tab" id="t6"><input type="radio" name="tab" id="t7"><input type="radio" name="tab" id="t8">
+<div class="tabs">
+ <label for="t0">Status</label><label for="t1">Account</label><label for="t2">Desk</label><label for="t3">Positions</label><label for="t4">Feed</label><label for="t5">Shadow</label><label for="t6">Evolution</label><label for="t7">Connections</label><label for="t8">Walls</label>
+</div>
+<div class="panes">
+ <div class="pane" id="p0"><div class="card"><div class="h2">Status</div><div id="status">—</div></div></div>
+ <div class="pane" id="p1"><div class="card"><div class="h2">Account</div><div id="account">—</div></div></div>
+ <div class="pane" id="p2"><div class="card"><div class="h2">Desk profile — XAUUSD_SB</div><div id="desk">—</div></div></div>
+ <div class="pane" id="p3"><div class="h2">Open positions + exposure</div><div id="positions">—</div></div>
+ <div class="pane" id="p4"><div class="h2">Live decision feed (organism's own log)</div><div id="feed">—</div></div>
+ <div class="pane" id="p5"><div class="h2">Shadow book — mirrors / counterfactuals</div><div id="shadow">—</div></div>
+ <div class="pane" id="p6"><div class="h2">Evolution line</div><div id="evolution">—</div></div>
+ <div class="pane" id="p7"><div class="h2">Connections</div><div id="connections">—</div></div>
+ <div class="pane" id="p8"><div class="h2">Rejection walls</div><div id="walls">—</div></div>
+</div>
+<div class="foot">aurum-live · full TUI mirror · monitor only · restore/launch = one word in chat</div>
+
 <script>
+const $=id=>document.getElementById(id);
+const fx=v=>v===null||v===undefined?'—':v;
+const money=v=>v==null?'—':'£'+Number(v).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pv=(v,cls='')=>`<span class="v ${cls}">${fx(v)}</span>`;
+function kv(k,v,cls=''){return `<div class="kv"><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`}
 async function tick(){
  try{
-  const r = await fetch('state.json?b='+Date.now());
-  const s = await r.json();
-  document.getElementById('at').textContent = 'pushed '+s.pushed_at;
-  document.getElementById('dot').classList.add('live');
-  setT('bal', s.balance!=null ? '£'+Number(s.balance).toLocaleString('en-GB',{minimumFractionDigits:2}) : '—');
-  setT('eq', s.equity!=null ? '£'+Number(s.equity).toLocaleString('en-GB',{minimumFractionDigits:2}) : '—');
-  const conn=document.getElementById('conn');
-  conn.textContent = s.connected? 'ON' : 'OFF';
-  conn.className = 'v ' + (s.connected?'good':'bad');
-  const pl=document.getElementById('pulse');
-  if(s.pulse_s!=null){pl.textContent = s.pulse_s<90? 'live '+s.pulse_s+'s' : Math.round(s.pulse_s/60)+'m idle'; pl.className='v '+(s.pulse_s<3600?'good':'');}
-  const pop=document.getElementById('pop');
-  pop.innerHTML = 'gen <b>'+(s.gen??'—')+'</b> · alive <b>'+(s.alive??'—')+'</b> · decided <b>'+(s.decided??'—')+'</b> bars';
-  const pb=document.getElementById('popbar'); pb.innerHTML='';
-  for(let i=0;i<(s.alive||0);i++){pb.appendChild(document.createElement('i')).className='on'}
-  const pc=document.getElementById('poscard');
-  if(s.position){pc.className='card pos';const p=s.position;pc.innerHTML='<span class="side '+((''+p.side).toLowerCase().startsWith('buy')?'v good':'v bad')+'" style="font-size:15px">'+p.side+'</span> <span class="mono">vol</span> '+p.lots+' <span class="mono">open</span> '+p.open_px+' <span class="mono">now</span> '+p.cur+' &nbsp; <span class="v '+(p.pnl>=0?'good':'bad')+'" style="font-size:16px">'+(p.pnl>=0?'+£':'-£')+Math.abs(p.pnl).toFixed(2)+'</span><div class="mono" style="margin-top:6px">sl '+p.sl+' · tp '+p.tp+' · '+p.comment+'</div>';}
-  else {pc.className='card';pc.textContent='FLAT — desk holds no position';}
-  const tk=document.getElementById('tickets');
-  tk.innerHTML=(s.tickets||[]).map(t=>'<div class="row"><span class="t">'+t.when+'</span><span class="ev">'+t.side+' '+t.lots+'</span><span class="mono">'+(t.vid||'')+'</span><span class="t">#'+t.tick+'</span></div>').join('')||'—';
-  const ev=document.getElementById('events');
-  ev.innerHTML=(s.events||[]).map(e=>'<div class="row"><span class="t">'+e.t+'</span><span class="ev">'+e.ev+'</span><span class="mono">'+(e.vid?e.vid+' ':'')+(e.reason||e.note||e.result||e.action||'')+'</span><span class="mono">'+(e.p!=null?('p='+e.p):'')+'</span></div>').join('')||'—';
-  document.getElementById('sup').textContent = s.supervisor||'—';
- }catch(e){document.getElementById('dot').classList.remove('live')}
+  const s=await (await fetch('state.json?b='+Date.now())).json();
+  $('dot').classList.add('live');
+  $('at').textContent='pushed '+(s.pushed_at||'—');
+  const a=s.account||{};
+  $('bal').textContent=money(a.balance);
+  $('eq').textContent=money(a.equity);
+  const pl=((s.positions||[])[0]||{}).profit;
+  const pnlEl=$('pnl');pnlEl.textContent=pl==null?'FLAT':(pl>=0?'+£':'-£')+Math.abs(pl).toFixed(2);
+  pnlEl.className='v '+(pl==null?'':(pl>=0?'g':'b'));
+  const conEl=$('conn');conEl.textContent=a.connected?'ON':'OFF';conEl.className='v '+(a.connected?'g':'b');
+  const pu=$('pulse');
+  if(s.pulse_s!=null){pu.textContent=s.pulse_s<120?'live':(s.pulse_s<3600?Math.floor(s.pulse_s/60)+'m':Math.floor(s.pulse_s/3600)+'h');pu.className='v '+(s.pulse_s<900?'g':'')}
+  // STATUS
+  const st=s.status||{};
+  $('status').innerHTML=
+    kv('Desk halt',(st.halter?'ACTIVE — trades swept, no launches':'clear'),st.halter?'b':'g')+
+    kv('Last decision event',(s.pulse_s!=null? s.pulse_s+'s ago':'—'),s.pulse_s<900?'g':'')+
+    kv('Supervisor',(s.supervisor||'—'))+
+    kv('Pushed',(s.pushed_at||'—'));
+  // ACCOUNT
+  $('account').innerHTML=
+    kv('Login',fx(a.login))+kv('Server',fx(a.server))+kv('Currency',fx(a.currency))+
+    kv('Balance',money(a.balance),'g')+kv('Equity',money(a.equity))+
+    kv('Margin',fx(a.margin))+kv('Free margin',fx(a.margin_free))+
+    kv('Leverage',a.leverage?'1:'+a.leverage:'—')+
+    kv('Trade allowed',(a.trade_allowed?'yes':'no (closed/weekend)'),a.trade_allowed?'g':'');
+  // DESK
+  const d=s.desk||{};
+  $('desk').innerHTML=kv('Bid',fx(d.bid))+kv('Ask',fx(d.ask))+kv('Spread',fx(d.spread_points)+' pts');
+  // POSITIONS
+  const ps=s.positions||[];
+  $('positions').innerHTML=ps.length?ps.map(p=>{
+   const g=p.profit>=0;
+   return `<div class="card poscard" style="font-family:var(--mono);font-size:12.6px;margin-bottom:7px">
+     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline">
+      <b class="${(''+p.side).startsWith('BUY')?'ok':'no'}">#${p.ticket} ${p.symbol} ${p.side}</b>
+      <span class="row" style="background:none;border:none;padding:0;margin:0;color:var(--dim)">${p.volume} lot @ ${p.price_open} → ${p.price_current}</span>
+      <span class="v ${g?'g':'b'}">${g?'+£':'-£'}${Math.abs(p.profit).toFixed(2)}</span>
+     </div>
+     <div class="row" style="background:none;border:none;padding:5px 0 0;margin:0;color:var(--dim)">SL ${p.sl} · TP ${p.tp} · opened ${p.opened} · ${p.comment||''}</div>
+   </div>`}).join(''):'<div class="empty">(no open positions)</div>';
+  // FEED - organism's own event stream
+  const fe=s.feed||[];
+  $('feed').innerHTML=fe.length?fe.slice().reverse().map(e=>{
+   let bits=[];
+   for(const k of ['vid','side','lots','ticket','type','result','reason','action','mandate','stance','p','r','nat_ety','nat_r','entry','sl','tp','dir','exp','bars','note','decided','alive','gen','equity','censored'])
+    if(e[k]!==undefined&&e[k]!==null) bits.push((k.length<=3?k:k)+':'+e[k]);
+   const cls=e.ev==='order_open'?'ok':(e.ev==='order_close'||e.ev==='close'?'wn':(e.ev==='order_skip'||e.ev==='refusal'?'no':'ev'));
+   return `<div class="row"><span class="t">${e.t}</span><span class="${e.ev.startsWith('order')?'':'ev'} ${cls}" style="font-weight:700">${e.ev}</span>${bits.map(b=>'<span class="mono" style="color:#9fb3c8">'+b+'</span>').join('')}</div>`;
+  }).join(''):'<div class="empty">no events in window</div>';
+  // SHADOW
+  const sh=s.shadow||{};
+  $('shadow').innerHTML=(sh.n?'<div class="kv"><span class="k">counterfactual resolutions (window)</span><span class="v">'+sh.n+'</span></div>':'<div class="empty">no mirror resolutions in window</div>')+
+   (sh.last||[]).map(m=>`<div class="row"><span class="t">${(m.bar_t||'').toString().slice(5,16)}</span><span class="mono">${m.vid||''}</span><span class="mono">tid ${m.tid}</span><span>${m.type||''}</span><span class="${(m.save||0)>=0?'ok':'no'}">save ${(m.save||0)>=0?'+':''}${(m.save||0).toFixed?m.save.toFixed(3):m.save}</span><span class="mono">nat ${m.nat_ety||''} R=${m.nat_r!=null?m.nat_r:''}</span></div>`).join('');
+  // EVOLUTION
+  const ev=s.evolution||{};
+  $('evolution').innerHTML=
+   kv('Generation',fx(ev.gen))+kv('Variants alive',fx(ev.alive))+
+   kv('Bars decided (session)',fx(ev.decided))+kv('Last walk',fx(ev.last_walk_ts))+
+   kv('Checkpoint','population_state_a3109bad (live, auto-save)');
+  // CONNECTIONS
+  $('connections').innerHTML=
+   kv('MT5 terminal',(a.connected?'connected':'down'),a.connected?'g':'b')+
+   kv('Login',fx(a.login))+kv('Server',fx(a.server))+
+   kv('AutoTrading',(a.trade_allowed?'ON':'OFF'),a.trade_allowed?'g':'b')+
+   kv('Bridge','ws://127.0.0.1:8765 (site reads disk+native MT5)')+
+   kv('Supervisor','AURUMDeskBoot task · 1s fast lane armed')+
+   kv('Live monitor task','AURUMLiveSite · 1 min cadence');
+  // WALLS
+  const w=s.walls||{};
+  $('walls').innerHTML=w.error?`<div class="empty">${w.error}</div>`:
+   kv('Max spread (relative)',fx(w.max_spread_rel))+kv('Min ticks per bar',fx(w.min_ticks_per_bar))+kv('Max drawdown fraction',fx(w.max_dd_frac))+(w.note?`<div class="mono" style="color:var(--dim);margin-top:6px">${w.note}</div>`:'');
+ }catch(e){$('dot').classList.remove('live');$('at').textContent='fetch failed — retrying'}
 }
-function setT(id,v){document.getElementById(id).textContent=v}
-tick(); setInterval(tick,30000);
+tick();setInterval(tick,30000);
 </script>
 </body>
 </html>
