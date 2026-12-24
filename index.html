@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURUM — live</title>
+<style>
+:root{--bg:#0b0d10;--card:#12161b;--line:#1e2530;--fg:#e8edf2;--dim:#7d8a99;--acc:#ff9f43;--good:#2ed573;--bad:#ff5b5b;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px;max-width:920px;margin:0 auto;font-size:15px}
+.h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.h .dot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
+.h .dot.live{background:var(--good);box-shadow:0 0 8px var(--good)}
+.h h1{font-size:19px;letter-spacing:.4px}
+.h .at{margin-left:auto;color:var(--dim);font-family:var(--mono);font-size:11.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.v{font-family:var(--mono);font-size:19px;font-weight:600}
+.v.good{color:var(--good)}.v.bad{color:var(--bad)}
+.mono{font-family:var(--mono);font-size:13px;color:var(--dim);word-break:break-all}
+.sec{margin-top:16px}
+.sec h2{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:12.5px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.row .t{color:var(--dim);flex:none}
+.row .ev{color:var(--acc)}
+.pos{border-color:var(--good)}
+.pos .side{font-weight:700}
+.foot{margin-top:18px;color:var(--dim);font-size:11px;text-align:center;font-family:var(--mono)}
+.bars{display:flex;gap:4px;margin-top:6px}
+.bars i{height:16px;border-radius:3px;flex:1;background:var(--line)}
+.bars i.on{background:var(--acc)}
+</style>
+</head>
+<body>
+<div class="h"><span class="dot" id="dot"></span><h1>AURUM — live desk</h1><span class="at" id="at">—</span></div>
+<div class="grid">
+ <div class="card"><div class="k">Balance</div><div class="v" id="bal">—</div></div>
+ <div class="card"><div class="k">Equity</div><div class="v" id="eq">—</div></div>
+ <div class="card"><div class="k">Connected</div><div class="v" id="conn">—</div></div>
+ <div class="card"><div class="k">Desk pulse</div><div class="v" id="pulse">—</div></div>
+</div>
+<div class="sec"><h2>Population</h2><div class="card"><div class="row" id="pop" style="border:none;padding:0;font-size:13px">—</div><div class="bars" id="popbar"></div></div></div>
+<div class="sec"><h2>Open position</h2><div class="card" id="poscard">—</div></div>
+<div class="sec"><h2>Recent tickets</h2><div id="tickets">—</div></div>
+<div class="sec"><h2>Event stream</h2><div id="events">—</div></div>
+<div class="sec"><h2>Supervisor</h2><div class="card mono" id="sup">—</div></div>
+<div class="foot">aurum-live · monitor only · restore/launch: say the word in chat</div>
+<script>
+async function tick(){
+ try{
+  const r = await fetch('state.json?b='+Date.now());
+  const s = await r.json();
+  document.getElementById('at').textContent = 'pushed '+s.pushed_at;
+  document.getElementById('dot').classList.add('live');
+  setT('bal', s.balance!=null ? '£'+Number(s.balance).toLocaleString('en-GB',{minimumFractionDigits:2}) : '—');
+  setT('eq', s.equity!=null ? '£'+Number(s.equity).toLocaleString('en-GB',{minimumFractionDigits:2}) : '—');
+  const conn=document.getElementById('conn');
+  conn.textContent = s.connected? 'ON' : 'OFF';
+  conn.className = 'v ' + (s.connected?'good':'bad');
+  const pl=document.getElementById('pulse');
+  if(s.pulse_s!=null){pl.textContent = s.pulse_s<90? 'live '+s.pulse_s+'s' : Math.round(s.pulse_s/60)+'m idle'; pl.className='v '+(s.pulse_s<3600?'good':'');}
+  const pop=document.getElementById('pop');
+  pop.innerHTML = 'gen <b>'+(s.gen??'—')+'</b> · alive <b>'+(s.alive??'—')+'</b> · decided <b>'+(s.decided??'—')+'</b> bars';
+  const pb=document.getElementById('popbar'); pb.innerHTML='';
+  for(let i=0;i<(s.alive||0);i++){pb.appendChild(document.createElement('i')).className='on'}
+  const pc=document.getElementById('poscard');
+  if(s.position){pc.className='card pos';const p=s.position;pc.innerHTML='<span class="side '+((''+p.side).toLowerCase().startsWith('buy')?'v good':'v bad')+'" style="font-size:15px">'+p.side+'</span> <span class="mono">vol</span> '+p.lots+' <span class="mono">open</span> '+p.open_px+' <span class="mono">now</span> '+p.cur+' &nbsp; <span class="v '+(p.pnl>=0?'good':'bad')+'" style="font-size:16px">'+(p.pnl>=0?'+£':'-£')+Math.abs(p.pnl).toFixed(2)+'</span><div class="mono" style="margin-top:6px">sl '+p.sl+' · tp '+p.tp+' · '+p.comment+'</div>';}
+  else {pc.className='card';pc.textContent='FLAT — desk holds no position';}
+  const tk=document.getElementById('tickets');
+  tk.innerHTML=(s.tickets||[]).map(t=>'<div class="row"><span class="t">'+t.when+'</span><span class="ev">'+t.side+' '+t.lots+'</span><span class="mono">'+(t.vid||'')+'</span><span class="t">#'+t.tick+'</span></div>').join('')||'—';
+  const ev=document.getElementById('events');
+  ev.innerHTML=(s.events||[]).map(e=>'<div class="row"><span class="t">'+e.t+'</span><span class="ev">'+e.ev+'</span><span class="mono">'+(e.vid?e.vid+' ':'')+(e.reason||e.note||e.result||e.action||'')+'</span><span class="mono">'+(e.p!=null?('p='+e.p):'')+'</span></div>').join('')||'—';
+  document.getElementById('sup').textContent = s.supervisor||'—';
+ }catch(e){document.getElementById('dot').classList.remove('live')}
+}
+function setT(id,v){document.getElementById(id).textContent=v}
+tick(); setInterval(tick,30000);
+</script>
+</body>
+</html>
